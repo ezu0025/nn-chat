@@ -14,8 +14,10 @@ datasource db {
 }
 
 model Post {
-  id        Int      @id @default(autoincrement())
+  id        Int       @id @default(autoincrement())
   content String
-  postedBy String    @db.VarChar(255)
-  createdAt DateTime @db.Timestamptz(6) @default(now())
+  postedBy String     @db.VarChar(255)
+  createdAt DateTime  @db.Timestamptz(6) @default(now())
+  updatedAt DateTime? @db.Timestamptz(6)
+  isEdited Boolean    @default(false)
 }

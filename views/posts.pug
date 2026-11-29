@@ -30,17 +30,34 @@ html(lang="ja")
             h5.card-title #{post.postedBy}
               if post.postedBy === 'admin'
                 i.bi-patch-check-fill.ms-1
+              if post.isEdited
+                span.badge.bg-secondary.ms-2 編集済み
             - const tooltipTitle = `<small>${post.absoluteCreatedAt}</small>`
             small.card-text.float-end(data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title=tooltipTitle) #{post.relativeCreatedAt}
           p.card-text.lead #{post.content}
+          if user === post.postedBy
+            div.collapse.mt-3(id=`edit-post-${post.id}`)
+              form(method="post" action="/posts/edit")
+                input(type="hidden" name="id" value=post.id)
+                input(type="hidden" name="oneTimeToken" value=oneTimeToken)
+                div.mb-2
+                  textarea.form-control(name="content" rows="3" required) #{post.content}
+                div.d-flex.justify-content-end
+                  button.btn.btn-secondary.btn-sm(type="button" data-bs-toggle="collapse" data-bs-target=`#edit-post-${post.id}`) キャンセル
+                  button.btn.btn-primary.btn-sm(type="submit") 保存する
+        - const isEditable = (user === post.postedBy)
         - const isDeletable = (user === post.postedBy || user === 'admin')
-        if isDeletable
+        if isEditable || isDeletable
           div.card-footer.d-flex.justify-content-end
-            form(method="post" action="/posts/delete")
-              input(type="hidden" name="id" value=post.id)
-              input(type="hidden" name="oneTimeToken" value=oneTimeToken)
-              button(type="submit").btn.btn-outline-danger.btn-sm
-                i.bi-trash
+            if isEditable
+              button.btn.btn-outline-primary.btn-sm(type="button" data-bs-toggle="collapse" data-bs-target=`#edit-post-${post.id}` aria-expanded="false" aria-controls=`edit-post-${post.id}`)
+                i.bi-pencil
+            if isDeletable 
+              form(method="post" action="/posts/delete")
+                input(type="hidden" name="id" value=post.id)
+                input(type="hidden" name="oneTimeToken" value=oneTimeToken)
+                button(type="submit").btn.btn-outline-danger.btn-sm
+                  i.bi-trash
     div.fixed-bottom.p-4.bg-body
       form(method="post" action="/posts" name="message-form").container-fluid.row.g-3
         div.col-12
